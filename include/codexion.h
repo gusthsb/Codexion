@@ -19,13 +19,13 @@ typedef enum e_sched
 
 typedef struct s_config
 {
-	int		num_coders;
-	long	time_to_burnout;
+    long	time_to_burnout;
 	long	time_to_compile;
 	long	time_to_debug;
 	long	time_to_refactor;
-	int		compiles_required;
 	long	dongle_cooldown;
+	int		compiles_required;
+	int		num_coders;
 	t_sched	scheduler;
 }	t_config;
 
@@ -39,9 +39,9 @@ typedef struct s_request
 typedef struct s_heap
 {
 	t_request	*items;
-	int			size;
-	int			capacity;
 	t_sched		scheduler;
+	int			capacity;
+	int			size;
 }	t_heap;
 
 typedef struct s_dongle
@@ -81,41 +81,32 @@ struct s_sim
 	pthread_t		monitor_thread;
 };
 
-/* parse.c */
 int		parse_args(int argc, char **argv, t_config *cfg);
 
-/* init.c */
 int		init_sim(t_sim *sim, const t_config *cfg);
 
-/* cleanup.c */
 void	cleanup_sim(t_sim *sim);
 
-/* time.c */
 long	get_time_ms(void);
 long	elapsed_ms(t_sim *sim);
 void	precise_sleep_ms(t_sim *sim, long duration_ms);
 
-/* log.c */
 void	log_status(t_sim *sim, int coder_id, const char *msg);
 void	log_burnout(t_sim *sim, int coder_id);
 
-/* heap.c */
 int		heap_init(t_heap *heap, int capacity, t_sched scheduler);
 void	heap_destroy(t_heap *heap);
 int		heap_push(t_heap *heap, t_request req);
 int		heap_pop(t_heap *heap, t_request *out);
 int		heap_peek(const t_heap *heap, t_request *out);
 
-/* dongle.c */
 int		acquire_dongle(t_coder *coder, t_dongle *dongle);
 void	release_dongle(t_coder *coder, t_dongle *dongle);
 int		acquire_both_dongles(t_coder *coder);
 void	release_both_dongles(t_coder *coder);
 
-/* coder.c */
 void	*coder_routine(void *arg);
 
-/* monitor.c */
 int		sim_stopped(t_sim *sim);
 void	set_sim_stop(t_sim *sim);
 void	*monitor_routine(void *arg);
