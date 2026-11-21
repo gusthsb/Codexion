@@ -1,9 +1,7 @@
 NAME		= codexion
-
 CC			= cc
 CFLAGS		= -Wall -Wextra -Werror -pthread -I$(INC_DIR)
 LDFLAGS		= -pthread
-
 SRC_DIR		= src
 INC_DIR		= include
 OBJ_DIR		= obj
