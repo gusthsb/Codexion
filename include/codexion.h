@@ -90,15 +90,17 @@ void	cleanup_sim(t_sim *sim);
 long	get_time_ms(void);
 long	elapsed_ms(t_sim *sim);
 void	precise_sleep_ms(t_sim *sim, long duration_ms);
+void	ms_to_timespec(long abs_ms, struct timespec *ts);
 
 void	log_status(t_sim *sim, int coder_id, const char *msg);
 void	log_burnout(t_sim *sim, int coder_id);
 
+int		req_before(t_request a, t_request b, t_sched sched);
 int		heap_init(t_heap *heap, int capacity, t_sched scheduler);
 void	heap_destroy(t_heap *heap);
+int		heap_peek(const t_heap *heap, t_request *out);
 int		heap_push(t_heap *heap, t_request req);
 int		heap_pop(t_heap *heap, t_request *out);
-int		heap_peek(const t_heap *heap, t_request *out);
 
 int		acquire_dongle(t_coder *coder, t_dongle *dongle);
 void	release_dongle(t_coder *coder, t_dongle *dongle);

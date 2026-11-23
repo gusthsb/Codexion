@@ -2,17 +2,39 @@
 
 long	get_time_ms(void)
 {
-	return (0);
+	struct timeval	tv;
+
+	gettimeofday(&tv, NULL);
+	return ((tv.tv_sec * 1000L) + (tv.tv_usec / 1000L));
 }
 
 long	elapsed_ms(t_sim *sim)
 {
-	(void)sim;
-	return (0);
+	return (get_time_ms() - sim->start_time_ms);
+}
+
+void	ms_to_timespec(long abs_ms, struct timespec *ts)
+{
+	ts->tv_sec = abs_ms / 1000L;
+	ts->tv_nsec = (abs_ms % 1000L) * 1000000L;
 }
 
 void	precise_sleep_ms(t_sim *sim, long duration_ms)
 {
-	(void)sim;
-	(void)duration_ms;
+	long	target;
+	long	remaining;
+
+	if (duration_ms <= 0)
+		return ;
+	target = get_time_ms() + duration_ms;
+	while (!sim_stopped(sim))
+	{
+		remaining = target - get_time_ms();
+		if (remaining <= 0)
+			break ;
+		if (remaining > 2)
+			usleep(500);
+		else
+			usleep(100);
+	}
 }
