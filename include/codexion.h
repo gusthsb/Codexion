@@ -19,13 +19,13 @@ typedef enum e_sched
 
 typedef struct s_config
 {
-    long	time_to_burnout;
+	int		num_coders;
+	long	time_to_burnout;
 	long	time_to_compile;
 	long	time_to_debug;
 	long	time_to_refactor;
-	long	dongle_cooldown;
 	int		compiles_required;
-	int		num_coders;
+	long	dongle_cooldown;
 	t_sched	scheduler;
 }	t_config;
 
