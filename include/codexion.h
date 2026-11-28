@@ -78,6 +78,8 @@ struct s_sim
 	pthread_mutex_t	log_mutex;
 	t_dongle		*dongles;
 	t_coder			*coders;
+	int				dongles_init;
+	int				coders_init;
 	pthread_t		monitor_thread;
 };
 
@@ -111,6 +113,7 @@ void	*coder_routine(void *arg);
 
 int		sim_stopped(t_sim *sim);
 void	set_sim_stop(t_sim *sim);
+void	wake_all_dongles(t_sim *sim);
 void	*monitor_routine(void *arg);
 
 #endif

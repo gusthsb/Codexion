@@ -43,14 +43,14 @@ All 8 arguments are mandatory:
     time_to_refactor number_of_compiles_required dongle_cooldown scheduler
 ```
 
-- `number_of_coders`: Number of coders and dongles (positive integer).
+- `number_of_coders`: Number of coders and dongles (positive integer `>= 1`).
 - `time_to_burnout`: Maximum time in ms without starting a compile before burning out.
 - `time_to_compile`: Duration of compilation in ms (while holding two dongles).
 - `time_to_debug`: Duration of debugging in ms.
 - `time_to_refactor`: Duration of refactoring in ms.
 - `number_of_compiles_required`: Number of compilations each coder must complete to end the simulation successfully.
 - `dongle_cooldown`: Cooldown time in ms after a dongle is released before it can be acquired again.
-- `scheduler`: Arbitration policy — must be `fifo` or `edf`.
+- `scheduler`: Arbitration policy — must be strictly `fifo` or `edf`.
 
 Example:
 
@@ -60,22 +60,20 @@ Example:
 
 ## Blocking cases handled
 
-*(To be detailed with implementation specifics as modules are completed.)*
-
-- **Deadlock prevention (Coffman's conditions)**: Breaking circular wait via ordered dongle acquisition and handling the single-coder edge case.
-- **Starvation prevention & liveness**: Fair arbitration using a custom binary min-heap priority queue supporting `fifo` and deterministic `edf` scheduling.
-- **Dongle cooldown handling**: Timed waiting (`pthread_cond_timedwait`) until a dongle's cooldown timestamp elapses without busy-waiting.
-- **Precise burnout detection**: Dedicated monitor thread detecting missed deadlines within the 10 ms requirement and broadcasting shutdown to unblock waiting threads.
-- **Log serialization**: Dedicated logging mutex ensuring state transitions never interleave on stdout.
+- **Deadlock prevention (Coffman's conditions)**: A deadlock requires mutual exclusion, hold-and-wait, no preemption, and circular wait simultaneously. In `src/dongle.c` (`acquire_both_dongles`), circular wait is broken by imposing a global lock-acquisition order based on `dongle->id` (every coder always acquires the lower-ID dongle before the higher-ID dongle). If the simulation stops while waiting for the second dongle, the first dongle is immediately released.
+- **Single-coder edge case**: When `number_of_coders == 1`, only one dongle exists on the table. `single_coder()` in `src/coder.c` acquires that dongle, waits until the monitor detects burnout, and releases it cleanly.
+- **Starvation prevention & fair arbitration**: Each dongle manages a waiting queue implemented as a custom binary min-heap (`src/heap.c`, `src/heap_ops.c`). A coder may acquire a dongle only when it is free, its cooldown has elapsed, and the coder's request is at the root of the heap. Under `fifo`, requests are ordered by a monotonic arrival sequence number (`seq`); under `edf`, requests are ordered by earliest `deadline = last_compile_start + time_to_burnout` with `seq` as a deterministic tie-breaker.
+- **Dongle cooldown handling**: On release (`release_dongle`), `dongle->available_at` is set to `get_time_ms() + dongle_cooldown` and waiters are woken via `pthread_cond_broadcast`. If the highest-priority waiter wakes while `now < available_at`, it sleeps until the exact cooldown expiration using `pthread_cond_timedwait` (no busy-waiting).
+- **Precise burnout detection & clean shutdown**: A dedicated monitor thread (`src/monitor.c`) polls coder deadlines every 500 microseconds, ensuring burnout is logged well within the 10 ms precision requirement. On termination (burnout or all coders reaching `number_of_compiles_required`), the monitor sets `stop = 1` and broadcasts on every dongle's condition variable (`wake_all_dongles`) so all blocked threads unblock and exit cleanly before `pthread_join` and `cleanup_sim`.
+- **Log serialization**: `src/log.c` serializes all `stdout` output with `sim->log_mutex` so messages never interleave. `log_burnout` sets `stop = 1` and prints `burned out` while holding `log_mutex`, guaranteeing no status line is printed after burnout.
 
 ## Thread synchronization mechanisms
 
-*(To be detailed with concrete code examples once synchronization modules are implemented.)*
-
-- **Dongle synchronization**: Per-dongle `pthread_mutex_t`, `pthread_cond_t`, and min-heap request queue coordinating exclusive ownership, cooldown timing, and priority arbitration.
-- **Coder state synchronization**: Per-coder `pthread_mutex_t` protecting `last_compile_start` and `compile_count` against data races between coder threads and the monitor thread.
-- **Simulation stop flag**: Dedicated `stop_mutex` coordinating clean termination across all threads.
-- **Log serialization**: Dedicated `log_mutex` ensuring atomic, ordered output formatting.
+- **Per-dongle mutex and condition variable (`dongle->mutex`, `dongle->cond`)**: Protect `in_use`, `available_at`, `next_seq`, and the min-heap `queue`. Coders lock `dongle->mutex` only while pushing/peeking/popping requests or waiting on `dongle->cond`—never while compiling—minimizing contention.
+- **Per-coder state mutex (`coder->state_mutex`)**: Prevents data races between each coder thread (which updates `last_compile_start` and `compile_count`) and the monitor thread (which reads both fields to detect burnout and completion).
+- **Simulation stop mutex (`sim->stop_mutex`)**: Protects the shared `sim->stop` flag accessed through `sim_stopped()` and `set_sim_stop()`.
+- **Log mutex (`sim->log_mutex`)**: Serializes all console logging and establishes a strict lock ordering (`log_mutex` -> `stop_mutex`) so logging and shutdown never deadlock.
+- **Thread-safe coder/monitor communication**: Coders compute their EDF deadline under `state_mutex` before locking `dongle->mutex`, and `wake_all_dongles()` locks each `dongle->mutex` before calling `pthread_cond_broadcast()` to prevent lost wakeups during shutdown.
 
 ## Resources
 
