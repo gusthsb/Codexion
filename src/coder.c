@@ -10,7 +10,7 @@ static void	*run_single_coder(t_coder *coder)
 	return (NULL);
 }
 
-static int	compile_phase(t_coder *coder)
+static int	run_compile_phase(t_coder *coder)
 {
 	t_sim	*sim;
 
@@ -58,7 +58,7 @@ void	*coder_routine(void *arg)
 		usleep(500);
 	while (!is_sim_stopped(sim))
 	{
-		if (compile_phase(coder) != 0 || is_sim_stopped(sim))
+		if (run_compile_phase(coder) != 0 || is_sim_stopped(sim))
 			break ;
 		log_status(sim, coder->id, "is debugging");
 		precise_sleep_ms(sim, sim->cfg.time_to_debug);

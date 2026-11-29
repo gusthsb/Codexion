@@ -8,7 +8,7 @@ long	get_time_ms(void)
 	return ((tv.tv_sec * 1000L) + (tv.tv_usec / 1000L));
 }
 
-long	elapsed_ms(t_sim *sim)
+long	get_elapsed_ms(t_sim *sim)
 {
 	return (get_time_ms() - sim->start_time_ms);
 }

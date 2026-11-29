@@ -71,7 +71,7 @@ Example:
 
 - **Per-dongle mutex and condition variable (`dongle->mutex`, `dongle->cond`)**: Protect `in_use`, `cooldown_until`, `next_order`, and the min-heap `queue`. Coders lock `dongle->mutex` only while pushing/peeking/popping requests or waiting on `dongle->cond`—never while compiling—minimizing contention.
 - **Per-coder state mutex (`coder->state_mutex`)**: Prevents data races between each coder thread (which updates `last_compile_start` and `compile_count`) and the monitor thread (which reads both fields to detect burnout and completion).
-- **Simulation stop mutex (`sim->stop_mutex`)**: Protects the shared `sim->stop` flag accessed through `is_sim_stopped()` and `set_sim_stop()`.
+- **Simulation stop mutex (`sim->stop_mutex`)**: Protects the shared `sim->stop` flag accessed through `is_sim_stopped()` and `stop_simulation()`.
 - **Log mutex (`sim->log_mutex`)**: Serializes all console logging and establishes a strict lock ordering (`log_mutex` -> `stop_mutex`) so logging and shutdown never deadlock.
 - **Thread-safe coder/monitor communication**: Coders compute their EDF deadline under `state_mutex` before locking `dongle->mutex`, and `wake_all_dongles()` locks each `dongle->mutex` before calling `pthread_cond_broadcast()` to prevent lost wakeups during shutdown.
 

@@ -90,7 +90,7 @@ int		init_sim(t_sim *sim, const t_config *cfg);
 void	cleanup_sim(t_sim *sim);
 
 long	get_time_ms(void);
-long	elapsed_ms(t_sim *sim);
+long	get_elapsed_ms(t_sim *sim);
 void	precise_sleep_ms(t_sim *sim, long duration_ms);
 void	ms_to_timespec(long abs_ms, struct timespec *ts);
 
@@ -112,7 +112,7 @@ void	release_both_dongles(t_coder *coder);
 void	*coder_routine(void *arg);
 
 int		is_sim_stopped(t_sim *sim);
-void	set_sim_stop(t_sim *sim);
+void	stop_simulation(t_sim *sim);
 void	wake_all_dongles(t_sim *sim);
 void	*monitor_routine(void *arg);
 

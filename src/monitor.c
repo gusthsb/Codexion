@@ -10,7 +10,7 @@ int	is_sim_stopped(t_sim *sim)
 	return (stopped);
 }
 
-void	set_sim_stop(t_sim *sim)
+void	stop_simulation(t_sim *sim)
 {
 	pthread_mutex_lock(&sim->stop_mutex);
 	sim->stop = 1;
@@ -63,16 +63,13 @@ void	*monitor_routine(void *arg)
 	{
 		all_done = 1;
 		now = get_time_ms();
-		i = 0;
-		while (i < sim->cfg.num_coders)
-		{
+		i = -1;
+		while (++i < sim->cfg.num_coders)
 			if (check_coder_state(sim, i, now, &all_done) != 0)
 				return (NULL);
-			i++;
-		}
 		if (all_done)
 		{
-			set_sim_stop(sim);
+			stop_simulation(sim);
 			wake_all_dongles(sim);
 			break ;
 		}

@@ -22,7 +22,7 @@ static int	run_simulation(t_sim *sim)
 		if (pthread_create(&sim->coders[i].thread, NULL,
 				coder_routine, &sim->coders[i]) != 0)
 		{
-			set_sim_stop(sim);
+			stop_simulation(sim);
 			wake_all_dongles(sim);
 			join_coders(sim, i);
 			return (1);
@@ -31,7 +31,7 @@ static int	run_simulation(t_sim *sim)
 	}
 	if (pthread_create(&sim->monitor_thread, NULL, monitor_routine, sim) != 0)
 	{
-		set_sim_stop(sim);
+		stop_simulation(sim);
 		wake_all_dongles(sim);
 		join_coders(sim, sim->cfg.num_coders);
 		return (1);

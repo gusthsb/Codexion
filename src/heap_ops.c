@@ -1,6 +1,6 @@
 #include "codexion.h"
 
-static void	swap_req(t_request *a, t_request *b)
+static void	swap_requests(t_request *a, t_request *b)
 {
 	t_request	tmp;
 
@@ -20,7 +20,7 @@ static void	sift_up(t_heap *heap, int idx)
 		parent = (idx - 1) / 2;
 		if (!has_higher_priority(items[idx], items[parent], heap->scheduler))
 			break ;
-		swap_req(&items[idx], &items[parent]);
+		swap_requests(&items[idx], &items[parent]);
 		idx = parent;
 	}
 }
@@ -46,7 +46,7 @@ static void	sift_down(t_heap *heap, int idx)
 			best = right;
 		if (best == idx)
 			break ;
-		swap_req(&items[idx], &items[best]);
+		swap_requests(&items[idx], &items[best]);
 		idx = best;
 	}
 }
