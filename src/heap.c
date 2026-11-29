@@ -1,13 +1,13 @@
 #include "codexion.h"
 
-int	req_before(t_request a, t_request b, t_sched sched)
+int	has_higher_priority(t_request a, t_request b, t_policy policy)
 {
-	if (sched == POLICY_EDF && a.deadline != b.deadline)
+	if (policy == POLICY_EDF && a.deadline != b.deadline)
 		return (a.deadline < b.deadline);
-	return (a.seq < b.seq);
+	return (a.arrival_order < b.arrival_order);
 }
 
-int	heap_init(t_heap *heap, int capacity, t_sched scheduler)
+int	heap_init(t_heap *heap, int capacity, t_policy scheduler)
 {
 	heap->items = NULL;
 	heap->size = 0;

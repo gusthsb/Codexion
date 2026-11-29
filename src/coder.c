@@ -1,10 +1,10 @@
 #include "codexion.h"
 
-static void	*single_coder(t_coder *coder)
+static void	*run_single_coder(t_coder *coder)
 {
 	if (acquire_dongle(coder, coder->left_dongle) != 0)
 		return (NULL);
-	while (!sim_stopped(coder->sim))
+	while (!is_sim_stopped(coder->sim))
 		usleep(500);
 	release_dongle(coder, coder->left_dongle);
 	return (NULL);
@@ -53,16 +53,16 @@ void	*coder_routine(void *arg)
 	coder = (t_coder *)arg;
 	sim = coder->sim;
 	if (sim->cfg.num_coders == 1)
-		return (single_coder(coder));
+		return (run_single_coder(coder));
 	if (coder->id % 2 == 0)
 		usleep(500);
-	while (!sim_stopped(sim))
+	while (!is_sim_stopped(sim))
 	{
-		if (compile_phase(coder) != 0 || sim_stopped(sim))
+		if (compile_phase(coder) != 0 || is_sim_stopped(sim))
 			break ;
 		log_status(sim, coder->id, "is debugging");
 		precise_sleep_ms(sim, sim->cfg.time_to_debug);
-		if (sim_stopped(sim))
+		if (is_sim_stopped(sim))
 			break ;
 		log_status(sim, coder->id, "is refactoring");
 		precise_sleep_ms(sim, sim->cfg.time_to_refactor);

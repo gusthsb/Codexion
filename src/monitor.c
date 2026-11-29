@@ -1,6 +1,6 @@
 #include "codexion.h"
 
-int	sim_stopped(t_sim *sim)
+int	is_sim_stopped(t_sim *sim)
 {
 	int	stopped;
 
@@ -59,7 +59,7 @@ void	*monitor_routine(void *arg)
 	int		all_done;
 
 	sim = (t_sim *)arg;
-	while (!sim_stopped(sim))
+	while (!is_sim_stopped(sim))
 	{
 		all_done = 1;
 		now = get_time_ms();

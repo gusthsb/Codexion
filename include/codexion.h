@@ -11,35 +11,35 @@
 # include <time.h>
 # include <unistd.h>
 
-typedef enum e_sched
+typedef enum e_policy
 {
 	POLICY_FIFO = 0,
 	POLICY_EDF = 1
-}	t_sched;
+}	t_policy;
 
 typedef struct s_config
 {
-	int		num_coders;
-	long	time_to_burnout;
-	long	time_to_compile;
-	long	time_to_debug;
-	long	time_to_refactor;
-	int		compiles_required;
-	long	dongle_cooldown;
-	t_sched	scheduler;
+	int			num_coders;
+	long		time_to_burnout;
+	long		time_to_compile;
+	long		time_to_debug;
+	long		time_to_refactor;
+	int			compiles_required;
+	long		dongle_cooldown;
+	t_policy	scheduler;
 }	t_config;
 
 typedef struct s_request
 {
 	int				coder_id;
 	long			deadline;
-	unsigned long	seq;
+	unsigned long	arrival_order;
 }	t_request;
 
 typedef struct s_heap
 {
 	t_request	*items;
-	t_sched		scheduler;
+	t_policy	scheduler;
 	int			capacity;
 	int			size;
 }	t_heap;
@@ -48,8 +48,8 @@ typedef struct s_dongle
 {
 	int				id;
 	int				in_use;
-	long			available_at;
-	unsigned long	next_seq;
+	long			cooldown_until;
+	unsigned long	next_order;
 	t_heap			queue;
 	pthread_mutex_t	mutex;
 	pthread_cond_t	cond;
@@ -97,8 +97,8 @@ void	ms_to_timespec(long abs_ms, struct timespec *ts);
 void	log_status(t_sim *sim, int coder_id, const char *msg);
 void	log_burnout(t_sim *sim, int coder_id);
 
-int		req_before(t_request a, t_request b, t_sched sched);
-int		heap_init(t_heap *heap, int capacity, t_sched scheduler);
+int		has_higher_priority(t_request a, t_request b, t_policy policy);
+int		heap_init(t_heap *heap, int capacity, t_policy scheduler);
 void	heap_destroy(t_heap *heap);
 int		heap_peek(const t_heap *heap, t_request *out);
 int		heap_push(t_heap *heap, t_request req);
@@ -111,7 +111,7 @@ void	release_both_dongles(t_coder *coder);
 
 void	*coder_routine(void *arg);
 
-int		sim_stopped(t_sim *sim);
+int		is_sim_stopped(t_sim *sim);
 void	set_sim_stop(t_sim *sim);
 void	wake_all_dongles(t_sim *sim);
 void	*monitor_routine(void *arg);

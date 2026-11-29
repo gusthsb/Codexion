@@ -11,42 +11,42 @@ static void	swap_req(t_request *a, t_request *b)
 
 static void	sift_up(t_heap *heap, int idx)
 {
-	t_request	*it;
+	t_request	*items;
 	int			parent;
 
-	it = heap->items;
+	items = heap->items;
 	while (idx > 0)
 	{
 		parent = (idx - 1) / 2;
-		if (!req_before(it[idx], it[parent], heap->scheduler))
+		if (!has_higher_priority(items[idx], items[parent], heap->scheduler))
 			break ;
-		swap_req(&it[idx], &it[parent]);
+		swap_req(&items[idx], &items[parent]);
 		idx = parent;
 	}
 }
 
 static void	sift_down(t_heap *heap, int idx)
 {
-	t_request	*it;
+	t_request	*items;
 	int			left;
 	int			right;
 	int			best;
 
-	it = heap->items;
+	items = heap->items;
 	while (1)
 	{
 		left = 2 * idx + 1;
 		right = 2 * idx + 2;
 		best = idx;
-		if (left < heap->size
-			&& req_before(it[left], it[best], heap->scheduler))
+		if (left < heap->size && has_higher_priority(items[left],
+				items[best], heap->scheduler))
 			best = left;
-		if (right < heap->size
-			&& req_before(it[right], it[best], heap->scheduler))
+		if (right < heap->size && has_higher_priority(items[right],
+				items[best], heap->scheduler))
 			best = right;
 		if (best == idx)
 			break ;
-		swap_req(&it[idx], &it[best]);
+		swap_req(&items[idx], &items[best]);
 		idx = best;
 	}
 }

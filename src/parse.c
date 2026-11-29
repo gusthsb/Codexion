@@ -28,7 +28,7 @@ static int	parse_number(const char *str, long max_val, long *out)
 	return (0);
 }
 
-static int	parse_scheduler(const char *str, t_sched *out)
+static int	parse_scheduler(const char *str, t_policy *out)
 {
 	if (strcmp(str, "fifo") == 0)
 	{

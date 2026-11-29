@@ -27,7 +27,7 @@ void	precise_sleep_ms(t_sim *sim, long duration_ms)
 	if (duration_ms <= 0)
 		return ;
 	target = get_time_ms() + duration_ms;
-	while (!sim_stopped(sim))
+	while (!is_sim_stopped(sim))
 	{
 		remaining = target - get_time_ms();
 		if (remaining <= 0)
