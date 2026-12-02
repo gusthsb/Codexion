@@ -1,7 +1,6 @@
 #ifndef CODEXION_H
 # define CODEXION_H
 
-# include <errno.h>
 # include <limits.h>
 # include <pthread.h>
 # include <stdio.h>
