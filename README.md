@@ -78,9 +78,7 @@ Example:
 ## Resources
 
 - POSIX Threads Programming (man pages: `pthread_create(3)`, `pthread_mutex_lock(3)`, `pthread_cond_timedwait(3)`)
-- *Operating Systems: Three Easy Pieces* (Remzi H. Arpaci-Dusseau & Andrea C. Arpaci-Dusseau) — Concurrency, Locks, Condition Variables, and Deadlocks
-- Edsger W. Dijkstra — *Hierarchical Ordering of Sequential Processes* (Dining Philosophers Problem)
-- Liu & Layland (1973) — *Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment* (Earliest Deadline First)
+- Short introduction to threads (pthreads) - https://youtu.be/d9s_d28yJq0?si=tGGma6PYXcQ0x6Ws
 
 ### AI Usage
 
