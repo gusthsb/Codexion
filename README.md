@@ -84,4 +84,4 @@ Example:
 
 ### AI Usage
 
-AI assistance was used to design the project folder structure, review subject requirements, and scaffold initial boilerplate files. All architecture decisions, concurrency logic, and code are reviewed and validated step by step.
+AI assistance was used to design the project folder and files structure, review errors during the development of the project and how to properly use the stack and min-heap at this project.
