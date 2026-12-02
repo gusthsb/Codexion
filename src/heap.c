@@ -2,8 +2,12 @@
 
 int	has_higher_priority(t_request a, t_request b, t_policy policy)
 {
-	if (policy == POLICY_EDF && a.deadline != b.deadline)
-		return (a.deadline < b.deadline);
+	if (policy == POLICY_EDF)
+	{
+		if (a.deadline != b.deadline)
+			return (a.deadline < b.deadline);
+		return (a.arrival_order < b.arrival_order);
+	}
 	return (a.arrival_order < b.arrival_order);
 }
 
