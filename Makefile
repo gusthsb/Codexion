@@ -15,6 +15,7 @@ SRCS		= $(SRC_DIR)/main.c \
 			  $(SRC_DIR)/heap.c \
 			  $(SRC_DIR)/heap_ops.c \
 			  $(SRC_DIR)/dongle.c \
+			  $(SRC_DIR)/dongle_pair.c \
 			  $(SRC_DIR)/coder.c \
 			  $(SRC_DIR)/monitor.c
 

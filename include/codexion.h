@@ -115,6 +115,9 @@ int		heap_peek(const t_heap *heap, t_request *out);
 int		heap_push(t_heap *heap, t_request req);
 int		heap_pop(t_heap *heap, t_request *out);
 
+long	get_coder_deadline(t_coder *coder);
+int		is_dongle_ready(t_dongle *dongle, int coder_id, long now);
+void	wait_on_dongle(t_dongle *wait_d, t_dongle *drop_d, int id, long now);
 int		acquire_dongle(t_coder *coder, t_dongle *dongle);
 void	release_dongle(t_coder *coder, t_dongle *dongle);
 int		acquire_both_dongles(t_coder *coder);

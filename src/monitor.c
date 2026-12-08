@@ -77,8 +77,10 @@ void	*monitor_routine(void *arg)
 		now = get_time_ms();
 		i = -1;
 		while (++i < sim->cfg.num_coders)
+		{
 			if (check_coder_state(sim, i, now, &all_done) != 0)
 				return (NULL);
+		}
 		if (all_done)
 		{
 			stop_simulation(sim);

@@ -61,7 +61,7 @@ Example:
 
 ## Blocking cases handled
 
-- **Deadlock prevention (Coffman's conditions)**: A deadlock requires mutual exclusion, hold-and-wait, no preemption, and circular wait simultaneously. In `src/dongle.c` (`acquire_both_dongles`), circular wait is broken by imposing a global lock-acquisition order based on `dongle->id` (every coder always acquires the lower-ID dongle before the higher-ID dongle). If the simulation stops while waiting for the second dongle, the first dongle is immediately released.
+- **Deadlock prevention (Coffman's conditions)**: A deadlock requires mutual exclusion, hold-and-wait, no preemption, and circular wait simultaneously. In `src/dongle_pair.c` (`acquire_both_dongles`), both circular wait and hold-and-wait are prevented: mutexes are always acquired in increasing `dongle->id` order (`first->id < second->id`), requests are enqueued in both dongles upfront, and a coder marks `in_use = 1` on both dongles together only once both are free, past cooldown, and have that coder at the root of their priority queues.
 - **Single-coder edge case**: When `number_of_coders == 1`, only one dongle exists on the table. `run_single_coder()` in `src/coder.c` acquires that dongle, waits until the monitor detects burnout, and releases it cleanly.
 - **Starvation prevention & fair arbitration**: Each dongle manages a waiting queue implemented as a custom binary min-heap (`src/heap.c`, `src/heap_ops.c`). A coder may acquire a dongle only when it is free, its cooldown has elapsed, and the coder's request is at the root of the heap. Under `fifo`, requests are ordered by a monotonic arrival sequence number (`arrival_order`); under `edf`, requests are ordered by earliest `deadline = last_compile_start + time_to_burnout` with `arrival_order` as a deterministic tie-breaker.
 - **Dongle cooldown handling**: On release (`release_dongle`), `dongle->cooldown_until` is set to `get_time_ms() + dongle_cooldown` and waiters are woken via `pthread_cond_broadcast`. If the highest-priority waiter wakes while `now < cooldown_until`, it sleeps until the exact cooldown expiration using `pthread_cond_timedwait` (no busy-waiting).
@@ -83,4 +83,4 @@ Example:
 
 ### AI Usage
 
-AI assistance was used to design the project folder and files structure, review errors during the development of the project and how to properly use the stack and min-heap at this project.
+AI assistance was used to design the project folder and files structure, review errors during the development of the project and how to properly use the stack and min-heap in this project.

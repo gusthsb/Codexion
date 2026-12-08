@@ -41,22 +41,6 @@ static int	run_compile_phase(t_coder *coder)
 	return (0);
 }
 
-static void	edf_yield_if_safe(t_coder *coder)
-{
-	t_sim	*sim;
-	long	slack;
-
-	sim = coder->sim;
-	if (sim->cfg.scheduler != POLICY_EDF || sim->cfg.num_coders % 2 == 0)
-		return ;
-	pthread_mutex_lock(&coder->state_mutex);
-	slack = (coder->last_compile_start + sim->cfg.time_to_burnout)
-		- get_time_ms();
-	pthread_mutex_unlock(&coder->state_mutex);
-	if (slack > sim->cfg.time_to_compile + 10)
-		usleep(1000);
-}
-
 void	*coder_routine(void *arg)
 {
 	t_coder	*coder;
@@ -78,7 +62,6 @@ void	*coder_routine(void *arg)
 			break ;
 		log_status(sim, coder->id, "is refactoring");
 		precise_sleep_ms(sim, sim->cfg.time_to_refactor);
-		edf_yield_if_safe(coder);
 	}
 	return (NULL);
 }
