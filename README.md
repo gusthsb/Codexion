@@ -55,7 +55,8 @@ All 8 arguments are mandatory:
 Example:
 
 ```bash
-./codexion 4 800 200 200 200 5 50 edf
+./codexion 4 800 200 200 200 5 50 fifo
+./codexion 3 1000 100 0 0 2 100 edf
 ```
 
 ## Blocking cases handled
